@@ -186,6 +186,17 @@ exports.run = async () => {
   await setting('js/ts.implicitProjectConfig.checkJs',false);
   const outside=await open('outside.js',bad);
   const nested=await open('user/raidboss/sub/test.js','');
+  for (const name of ['cactbot/user/raidboss/个人.js','cactbot/user/raidboss/零式/一层.js',
+    'cactbot/user/raidboss/模板.mjs','cactbot/user/raidboss/模板.cjs']) {
+    const script=await open(name,'');
+    assert.equal(script.languageId,'javascript');
+    assert.ok((await completions(script,script.positionAt(0))).some(i=>label(i)==='cbset'),name);
+  }
+  for (const name of ['cactbot/user/raidboss-old/空白.js','cactbot/user/raidboss/空白.ts']) {
+    const other=await open(name,'');
+    assert.ok(!(await completions(other,other.positionAt(0))).some(i=>label(i)==='cbset'),name);
+  }
+  console.log('PASS cactbot/user/raidboss path detection');
   await until(()=>ours(outside).length===2,'external registration');
   assert.ok((await completions(nested,nested.positionAt(0))).some(i=>label(i)==='cbset'));
   for(const [name,text] of [['plain.js','// '+bad.replace(/\r?\n/g,' ')],['plain.ts',bad],['local.js','const Options={Triggers:[]};'+bad]]) {

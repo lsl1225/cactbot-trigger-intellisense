@@ -1,12 +1,19 @@
 import { minimatch } from 'minimatch';
+import { posix, win32 } from 'node:path';
 import type ts from 'typescript';
 
 export function matchesPath(file: string, include: string[] = []) {
-  const path = file.replaceAll('\\', '/');
+  const windows = file.includes('\\') || /^(?:[a-z]:\/|\/\/)/i.test(file);
+  const path = windows ? win32.normalize(file).replaceAll('\\', '/') : posix.normalize(file);
+  const nocase = windows || process.platform === 'win32';
+  // Match the directory itself and its scripts. The host also checks the JS language ID.
+  const normalized = nocase ? path.toLowerCase() : path;
+  if (/(?:^|\/)cactbot\/user\/raidboss(?:\/|$)/.test(normalized) &&
+      ['', '.js', '.mjs', '.cjs'].includes(posix.extname(normalized))) return true;
   return ['**/user/raidboss.js', '**/user/raidboss/**/*.js', ...include].some(glob => {
     try {
       return minimatch(path, glob.replaceAll('\\', '/'), {
-        nocase: /^[a-z]:\//i.test(path) || process.platform === 'win32', dot: true, nonegate: true,
+        nocase, dot: true, nonegate: true,
       });
     } catch { return false; }
   });

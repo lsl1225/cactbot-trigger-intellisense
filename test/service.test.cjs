@@ -43,6 +43,21 @@ test('全路径、嵌套、额外 glob 与普通文件', () => {
   for (const path of ['/user/raidboss.ts','/user2/raidboss.js','/user/raidboss-example.js'])
     assert.equal(matchesPath(path),false);
 });
+test('cactbot 的 raidboss 目录、Windows 路径与目录边界', () => {
+  for (const path of [
+    'cactbot\\user\\raidboss', 'cactbot/user/raidboss/',
+    'D:\\ACT\\Cactbot\\User\\Raidboss\\', 'D:\\ACT\\cactbot\\user\\raidboss\\测试.js',
+    'D:/ACT/cactbot/user/raidboss/零式/一层/自定义.js',
+    '\\\\server\\共享\\cactbot\\user\\raidboss\\自定义.js',
+    'cactbot/user/raidboss/新脚本', 'cactbot/user/raidboss/sub/a.mjs',
+    'cactbot/user/raidboss/sub/a.cjs',
+  ]) assert.equal(matchesPath(path),true,path);
+  for (const path of [
+    'cactbot/user/raidboss-old/foo.js','cactbot/user/raidboss/../other.js',
+    'cactbot/user/raidboss/foo.ts','cactbot/user/raidboss/foo.txt',
+    'cactbot/user/raidboss/a.js.bak','cactbot/user/other/raidboss/foo.js',
+  ]) assert.equal(matchesPath(path),false,path);
+});
 test('全局注册的 AST 确认及作用域隔离', () => {
   const code = script('{}');
   for (const s of ['// '+code, JSON.stringify(code), 'const Options={};'+code,
