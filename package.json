@@ -2,19 +2,38 @@
   "name": "cactbot-trigger-intellisense",
   "displayName": "Cactbot Trigger IntelliSense",
   "description": "为 cactbot raidboss 个人 JavaScript 触发器提供补全、悬停、签名和中文诊断。",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "cactbot-trigger-local",
   "license": "MIT",
-  "engines": { "vscode": "^1.95.0" },
-  "categories": ["Programming Languages"],
-  "activationEvents": ["onLanguage:javascript"],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:javascript"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "configuration": {
       "title": "Cactbot Trigger",
       "properties": {
-        "cactbotTrigger.enabled": { "type": "boolean", "default": true, "scope": "resource", "description": "启用个人触发器编辑辅助。" },
-        "cactbotTrigger.include": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "resource", "description": "额外匹配的 JS 路径 glob，例如 **/my-triggers/**/*.js。" }
+        "cactbotTrigger.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "启用个人触发器编辑辅助。"
+        },
+        "cactbotTrigger.include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "resource",
+          "description": "额外匹配的 JS 路径 glob，例如 **/my-triggers/**/*.js。"
+        }
       }
     }
   },
@@ -36,4 +55,3 @@
     "minimatch": "10.2.4"
   }
 }
-
