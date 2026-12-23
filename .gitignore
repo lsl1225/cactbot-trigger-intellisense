@@ -1,5 +1,14 @@
+TEST-RESULTS.md
+Cactbot-Trigger-Codex.md
 node_modules/
 dist/
 .cache/
 .vscode-test/
 *.vsix
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.log
