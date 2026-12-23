@@ -1,0 +1,9 @@
+**
+!package.json
+!LICENSE
+!README.md
+!dist/extension.js
+!dist/worker.js
+!dist/library.json
+!dist/NOTICE.txt
+!examples/*.js

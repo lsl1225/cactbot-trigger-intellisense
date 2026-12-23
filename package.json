@@ -1,0 +1,39 @@
+{
+  "name": "cactbot-trigger-intellisense",
+  "displayName": "Cactbot Trigger IntelliSense",
+  "description": "为 cactbot raidboss 个人 JavaScript 触发器提供补全、悬停、签名和中文诊断。",
+  "version": "0.1.0",
+  "publisher": "cactbot-trigger-local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:javascript"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Cactbot Trigger",
+      "properties": {
+        "cactbotTrigger.enabled": { "type": "boolean", "default": true, "scope": "resource", "description": "启用个人触发器编辑辅助。" },
+        "cactbotTrigger.include": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "resource", "description": "额外匹配的 JS 路径 glob，例如 **/my-triggers/**/*.js。" }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc && node scripts/assets.cjs && node scripts/bundle.cjs",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:integration": "npm run build && node scripts/integration.cjs",
+    "test:installed": "node scripts/integration.cjs --installed",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/vscode": "1.95.0",
+    "@vscode/test-electron": "2.5.2",
+    "@vscode/vsce": "3.6.2",
+    "cactbot": "0.37.6",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12",
+    "minimatch": "10.2.4"
+  }
+}
+
