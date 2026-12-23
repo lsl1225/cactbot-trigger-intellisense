@@ -1,5 +1,7 @@
 # Cactbot Trigger IntelliSense
 
+[![Publish VSIX](https://github.com/lsl1225/cactbot-trigger-intellisense/actions/workflows/release.yml/badge.svg)](https://github.com/lsl1225/cactbot-trigger-intellisense/actions/workflows/release.yml)
+
 在桌面版 VS Code 中编辑 cactbot raidboss 个人 JavaScript 触发器。扩展在本地分析当前文档，内置 cactbot 0.37.6 声明和 TypeScript 5.9.3。无需安装 Node.js、克隆 cactbot 或修改个人脚本。扩展不会运行脚本、连接 ACT、向项目写入文件或修改 JS 校验设置。
 
 ## 安装和开始使用
