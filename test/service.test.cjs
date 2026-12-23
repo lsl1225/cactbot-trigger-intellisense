@@ -101,6 +101,16 @@ test('初始化状态、同名形参多个组、队伍方法', () => {
   for (const [key,type] of [['count','number'],['phase','string'],['ready','boolean']])
     assert.match(at(fixture('raidboss').replace('data.count++','data.|'+key),'hover').code, new RegExp(key+': '+type));
 });
+test('回调补全优先级仅针对本组状态和常用字段', () => {
+  const source = script('{run: data => data.|}', 'initData:()=>({zCount:0}),');
+  const fields = new Map(at(source).map(i=>[i.label, i.priority]));
+  assert.equal(fields.get('zCount'), 'local');
+  assert.equal(fields.get('me'), 'common');
+  assert.equal(fields.get('party'), 'common');
+  assert.equal(fields.get('job'), undefined);
+  assert.equal(at(source.replace('data.|','data.party.|')).find(i=>i.label==='member').priority,'common');
+  assert.deepEqual(at('const data = {}; data.|'), []);
+});
 test('输出模板向后查找、展开、循环与已有括号', () => {
   const src = 'const base={warn:"a",...base};'+trig('infoText:(d,m,o)=>o.|,outputStrings:{...base,extra:"b",[a]:"c"}');
   names(src,['warn','extra'],['a']);

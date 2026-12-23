@@ -46,6 +46,51 @@ async function commit(editor, result, name) {
   else assert.ok(await editor.insertSnippet(text,range));
   await v.commands.executeCommand('leaveSnippet');
 }
+
+async function checkPriority(editor) {
+  const d=editor.document;
+  const text = `const noise = { A: 1, ActorID: 2 };
+Options.Triggers.push({
+  initData: () => ({ zCount: 0 }),
+  triggers: [{type:'StartsUsing', infoText(data, matches, output) {
+    data.|
+    return 'ok';
+  }, outputStrings: { zWarn: 'Go' }}]
+});`;
+  const {items}=await check(d,text,['me','party','zCount']);
+  console.log('Priority data.',items.slice(0,6).map(i=>label(i)+'='+i.sortText).join(', '));
+  assert.deepEqual(items.slice(0,3).map(label),['zCount','me','party']);
+  for (const [base,field] of [['data.','party'],['data.party.','member'],['matches.','castTime'],
+      ['output.','zWarn'],['Responses.','aoe'],['ZoneId.','MatchAll']]) {
+    const result=await check(d,text.replace('data.|',base+'|'),[field]);
+    const index=result.items.findIndex(i=>label(i)===field);
+    for (const word of ['A','ActorID']) {
+      const generic=result.items.findIndex(i=>label(i)===word);
+      if (generic>=0) assert.ok(index<generic,base+field+' should precede '+word);
+    }
+  }
+  await v.window.showTextDocument(d);
+  // API order alone doesn't account for the widget's prefix scoring.
+  for (const [source, expected] of [
+    [text.replace('data.|','data|'), 'data.zCount'],
+    [text.replace('initData: () => ({ zCount: 0 }),',''), 'data.me'],
+    [text.replace('data.|','data?.par|'), 'data?.party'],
+    [text.replace('data.|','output|'), 'output.zWarn()'],
+  ]) {
+    const caret=await replace(d,source);
+    editor.selection=new v.Selection(caret,caret);
+    await wait(150);
+    if (source.includes('.|') || source.includes('par|'))
+      await v.commands.executeCommand('editor.action.triggerSuggest');
+    else
+      await v.commands.executeCommand('type',{text:'.'});
+    await wait(900);
+    await v.commands.executeCommand('acceptSelectedSuggestion');
+    await until(()=>d.lineAt(caret.line).text.trim()===expected,'accept '+expected+' as first suggestion');
+    await v.commands.executeCommand('leaveSnippet');
+  }
+  console.log('PASS priority and dot-triggered acceptance');
+}
 exports.run = async () => {
   const root=v.workspace.workspaceFolders[0].uri;
   const open = async (file,text) => {
@@ -79,6 +124,7 @@ exports.run = async () => {
   await commit(editor,output,'warn');
   assert.ok(d.getText().includes('o.warn(),'));
   console.log('PASS snippet and completion edits');
+  await checkPriority(editor);
   const times=[];
   for (const type of ['StartsUsing','GainsEffect','StartsUsing']) {
     const [yes,no]=type==='StartsUsing'?['castTime','duration']:['duration','castTime'];

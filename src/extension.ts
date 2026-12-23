@@ -150,14 +150,31 @@ export function activate(context: vscode.ExtensionContext) {
         const entries = await request('complete', doc, pos, token);
         if (!entries?.length) return;
         const kind = vscode.CompletionItemKind;
+        // JS suggestions match ".name" (including the operator). A zero-length
+        // prefix scores lower than "." in the widget, regardless of sortText.
+        const word = doc.getWordRangeAtPosition(pos);
+        const before = doc.lineAt(pos).text.slice(0, (word?.start ?? pos).character);
+        const operator = before.endsWith('?.') ? '?.' : before.endsWith('.') ? '.' : '';
+        const operatorStart = (word?.start ?? pos).translate(0, -operator.length);
         return entries.map(e => {
           const item = new vscode.CompletionItem(e.label, e.method ? kind.Method : e.snippet ? kind.Snippet : kind.Property);
+          // Rank contextual results ahead of JS word suggestions, preserving prefix filtering.
+          const group = e.priority === 'local' ? '00' : e.priority === 'common' ? '01' : '02';
+          item.sortText = group + ':' + e.label;
           item.detail = e.detail ?? 'cactbot 0.37.6';
-          if (e.insert) item.insertText = e.snippet ? new vscode.SnippetString(e.insert) : e.insert;
+          let insert = e.insert ?? e.label;
           if (e.start !== undefined && e.end !== undefined) {
             const start = doc.positionAt(e.start), end = doc.positionAt(e.end);
             if (start.line === end.line) item.range = new vscode.Range(start, end);
+          } else if (operator) {
+            insert = operator + insert;
+            item.filterText = operator + e.label;
+            item.range = {
+              inserting: new vscode.Range(operatorStart, pos),
+              replacing: new vscode.Range(operatorStart, word?.end ?? pos),
+            };
           }
+          item.insertText = e.snippet ? new vscode.SnippetString(insert) : insert;
           return item;
         });
       },

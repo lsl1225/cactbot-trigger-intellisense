@@ -4,7 +4,7 @@
 
 ## 安装和开始使用
 
-1. 在 VS Code 1.95 或更高版本打开扩展视图，选择右上角「…」→「从 VSIX 安装…」，选择 `cactbot-trigger-intellisense-0.1.0.vsix`。也可以在 VSIX 所在目录运行 `code --install-extension cactbot-trigger-intellisense-0.1.0.vsix`。
+1. 在 VS Code 1.95 或更高版本打开扩展视图，选择右上角「…」→「从 VSIX 安装…」，选择 `cactbot-trigger-intellisense-0.1.1.vsix`。也可以在 VSIX 所在目录运行 `code --install-extension cactbot-trigger-intellisense-0.1.1.vsix`。
 2. 打开或新建 `user/raidboss.js`，保持 JavaScript 模式。输入 `cbset`，按 Ctrl+Space 调出建议并选择模板。按 Tab 跳转占位符，在 `triggers` 数组中输入 `cbtrigger` 插入一条触发器。
 3. 在 `type` 的引号内按 Ctrl+Space，或输入 `matches.` 查看匹配字段。改为 `GainsEffect` 后，过滤条件和匹配结果会切换到效果事件。将鼠标悬停在字段或回调上可查看类型及说明。
 
@@ -26,16 +26,18 @@ Options.Triggers.push({
 
 示例中的 ID 仅供静态演示。完整样例见 `examples/raidboss.js` 和 `examples/custom.js`。可直接打开样例，试用 `ZoneId.`、`Conditions.` 和 `Responses.aoe(`。
 
+在上面示例的回调里输入 `data.`，本组 `initData` 声明的 `count` 优先显示，随后是 `me`、`party` 和其余数据字段。`data.party.` 优先显示 `member`。触发器相关候选排在普通 JS 单词建议之前。继续输入时，VS Code 会根据前缀匹配程度调整排序。
+
 ## 文件识别和配置
 
 默认路径为 `**/user/raidboss.js` 和 `**/user/raidboss/**/*.js`，空文件和直接打开的单文件也生效。其他 JavaScript 文件会检查是否有全局 `Options.Triggers.push(...)` 调用。字符串、注释、局部同名变量和 TypeScript 文件不会触发识别。
 
-按需在 VS Code 设置中添加额外的完整路径 glob，建议使用正斜杠和 `**/` 前缀。关闭 `cactbotTrigger.enabled` 即可停用本扩展的提供器并清除其诊断。
+按需在 VS Code 设置中添加额外的完整路径 glob，建议使用正斜杠和 `**/` 前缀。例如，希望用 `*.trigger.js` 区分触发器脚本时，下方设置可让这种文件从空白时就获得模板，同时保持 JavaScript 语言模式。此设置只影响编辑器识别，不改变 cactbot 加载路径。关闭 `cactbotTrigger.enabled` 即可停用本扩展的提供器并清除其诊断。
 
 ```json
 {
   "cactbotTrigger.enabled": true,
-  "cactbotTrigger.include": ["**/my-triggers/**/*.js"]
+  "cactbotTrigger.include": ["**/my-triggers/**/*.js", "**/*.trigger.js"]
 }
 ```
 

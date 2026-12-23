@@ -3,6 +3,7 @@ import { Context, ancestor, callbacks, deepest, inside, key, value } from '../an
 
 export type Item = {
   label: string; insert?: string; snippet?: boolean; detail?: string; method?: boolean;
+  priority?: 'local' | 'common';
   start?: number; end?: number;
 };
 const setSnippet = [
@@ -34,11 +35,16 @@ function accessItems(ctx: Context, access: ts.PropertyAccessExpression, pos: num
   if (!param) return [];
   const { t, index } = param;
   if (index === 0) {
+    const local = new Set(party ? [] : ctx.stateKeys(t.set));
+    const common = party ? ['member'] : ['me', 'party'];
     const names = party ? ctx.fields('PartyKeys').filter(k => k !== 'options')
-      : [...ctx.fields('DataKeys'), ...ctx.stateKeys(t.set)];
+      : [...ctx.fields('DataKeys'), ...local];
     const typed = languageItems(ctx, pos);
     const byName = new Map(typed.map(item => [item.label, item]));
-    return [...new Set(names)].map(label => byName.get(label) ?? { label });
+    return [...new Set(names)].map((label): Item => ({
+      ...byName.get(label), label,
+      priority: local.has(label) ? 'local' : common.includes(label) ? 'common' : undefined,
+    }));
   }
   if (party) return [];
   if (index === 1) {
