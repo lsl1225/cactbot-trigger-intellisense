@@ -4,7 +4,7 @@
 
 ## 安装和开始使用
 
-1. 在 VS Code 1.95 或更高版本打开扩展视图，选择右上角「…」→「从 VSIX 安装…」，选择 `cactbot-trigger-intellisense-0.1.2.vsix`。也可以在 VSIX 所在目录运行 `code --install-extension cactbot-trigger-intellisense-0.1.2.vsix`。
+1. 在 [GitHub Releases](https://github.com/lsl1225/cactbot-trigger-intellisense/releases) 下载对应版本的 `.vsix`，或按下文步骤在本地打包。在 VS Code 1.95 或更高版本打开扩展视图，选择右上角「…」→「从 VSIX 安装…」，选择该文件。
 2. 打开或新建 `user/raidboss.js`，保持 JavaScript 模式。输入 `cbset`，按 Ctrl+Space 调出建议并选择模板。按 Tab 跳转占位符，在 `triggers` 数组中输入 `cbtrigger` 插入一条触发器。
 3. 在 `type` 的引号内按 Ctrl+Space，或输入 `matches.` 查看匹配字段。改为 `GainsEffect` 后，过滤条件和匹配结果会切换到效果事件。将鼠标悬停在字段或回调上可查看类型及说明。
 
@@ -53,6 +53,14 @@ Options.Triggers.push({
 - 优先支持直接传入对象、数组及内联回调。支持箭头、函数表达式、对象方法和重命名参数。跨文件状态、变量注册、别名、动态赋值、复杂展开或计算键只做有限推断。静态检查无法保证运行时逻辑正确。
 - 默认由 VS Code 的 JS 服务显示语法错误，关闭内置校验时本扩展补位。已有 `checkJs` 或 `// @ts-check` 的项目可能看到来源为 `ts` 的全局变量未声明、隐式 any 等提示。扩展的私有声明不会注入内置服务，也不会清除其他提供器的结果。
 - 需要内置服务同时识别全局变量时，可在**专门的个人触发器项目**中任选接入方式。使用本仓库源码时，可将 `src/globals.d.ts` 复制到该项目并安装开发依赖 `cactbot@0.37.6`，确保项目的 `jsconfig.json` 包含该声明。该步骤会让内置服务自行检查类型，可能产生更严格的提示，通常无需操作。
+
+## 手动发布 GitHub Release
+
+将 `.github/workflows/release.yml` 合入仓库默认分支后，在 GitHub 的 [Actions → Publish VSIX](https://github.com/lsl1225/cactbot-trigger-intellisense/actions/workflows/release.yml) 中选择 **Run workflow**，选定要发布的分支，再点击 **Run workflow**。普通推送、创建标签和提交 PR 都不会触发发布。
+
+工作流使用所选提交的 `package.json` 版本号。以 `0.1.2` 为例，工作流会安装锁定依赖、运行单元测试、打包并在 VS Code 中测试安装包。全部通过后，才会为该提交创建标签 `v0.1.2`，生成发布说明，并将 `cactbot-trigger-intellisense-0.1.2.vsix` 附到 GitHub Release。发布任务使用 GitHub 自动提供的 `GITHUB_TOKEN`，需要仓库允许写入内容。无需配置个人令牌。
+
+同名标签已存在时，工作流会停止，不会覆盖已发布版本。发布下一个修订版前，可运行 `npm version patch --no-git-tag-version`，将更新后的 `package.json` 和 `package-lock.json` 一起提交并推送，再手动触发工作流。
 
 ## 构建与验证
 
