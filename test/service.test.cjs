@@ -82,6 +82,30 @@ test('全局对象按上游声明补全', () => {
   for (const [obj, field] of Object.entries({Options:'Triggers',ZoneId:'MatchAll',Responses:'aoe',Conditions:'targetIsYou',NetRegexes:'ability',Regexes:'gainsEffect'}))
     names(obj+'.|',[field]);
 });
+test('全局常量在表达式位置按前缀补全，尊重局部作用域', () => {
+  names('Resp|',['Responses']);
+  names(trig('response: |'),['Responses','Conditions','Outputs','ZoneId','Util']);
+  names(trig('outputStrings:{warn: Output|}'),['Outputs'],['Output']);
+  names(trig('res|'),['response'],['Responses']);
+  names('function f(Responses){ return Resp| }',[],['Responses']);
+  names('const s="Resp|"',[],['Responses']);
+  names('// Output|',[],['Outputs']);
+  names('Outputs.|',['aoe','bigAoe']);
+  names(trig('response: Responses.|'),['bigAoe']);
+  names(trig('outputStrings:{tankSwap: Outputs.|}'),['tankSwap','tankBusters','tankBusterOnYou']);
+  names(trig('outputStrings:{tankSwap: Outputs.tankSwap.|}'),[],['en','cn']);
+  names(trig('alertText:(data,matches,output)=>output.|,outputStrings:{tankSwap:Outputs.tankSwap}'),
+    ['tankSwap'],['en','cn']);
+});
+test('接受 Output 成员建议时修正为 Outputs，不覆盖用户变量', () => {
+  const src = trig('outputStrings:{warn: Output.ao|}');
+  const item = at(src).find(i => i.label === 'aoe');
+  assert.equal(src.slice(0,item.start)+item.insert+src.replace('|','').slice(item.end),
+    trig('outputStrings:{warn: Outputs.aoe}'));
+  assert.deepEqual(at('const Output={}; Output.|'),[]);
+  assert.deepEqual(at('const Outputs={}; Output.|'),[]);
+  names(trig('infoText:(d,m,Output)=>Output.|,outputStrings:{warn:"x"}'),['warn'],['aoe']);
+});
 test('分组、触发器、过滤条件和未闭合结构', () => {
   names('Options.Triggers.push({zoneId:1, |})',['initData','triggers','zoneRegex'],['zoneId','run']);
   names('Options.Triggers.push({triggers: [{type:"Ability", |',['condition','preRun','run','promise','delaySeconds','alertText','response','netRegexCn'],['type','zoneId']);

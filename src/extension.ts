@@ -157,7 +157,9 @@ export function activate(context: vscode.ExtensionContext) {
         const operator = before.endsWith('?.') ? '?.' : before.endsWith('.') ? '.' : '';
         const operatorStart = (word?.start ?? pos).translate(0, -operator.length);
         return entries.map(e => {
-          const item = new vscode.CompletionItem(e.label, e.method ? kind.Method : e.snippet ? kind.Snippet : kind.Property);
+          const item = new vscode.CompletionItem(e.label, e.constant ? kind.Constant :
+            e.method ? kind.Method : e.snippet ? kind.Snippet : kind.Property);
+          if (e.filterText) item.filterText = e.filterText;
           // Rank contextual results ahead of JS word suggestions, preserving prefix filtering.
           const group = e.priority === 'local' ? '00' : e.priority === 'common' ? '01' : '02';
           item.sortText = group + ':' + e.label;

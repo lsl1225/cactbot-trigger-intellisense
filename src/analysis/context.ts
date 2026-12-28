@@ -42,7 +42,7 @@ export const callbacks: Record<string, string> = {
   sound: '提示音', soundVolume: '提示音音量',
 };
 
-const globals = new Set(['Options', 'ZoneId', 'Responses', 'Conditions', 'Regexes',
+export const globals = new Set(['Options', 'ZoneId', 'Responses', 'Conditions', 'Regexes',
   'NetRegexes', 'Outputs', 'Util', 'ContentType', 'ZoneInfo']);
 
 export class Context {

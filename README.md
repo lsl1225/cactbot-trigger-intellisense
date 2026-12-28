@@ -28,6 +28,8 @@ Options.Triggers.push({
 
 示例中的 ID 仅供静态演示。完整样例见 `examples/raidboss.js` 和 `examples/custom.js`。可直接打开样例，试用 `ZoneId.`、`Conditions.` 和 `Responses.aoe(`。
 
+输入 `Resp` 或 `Output` 后按 Ctrl+Space，可补全 `Responses` 或 `Outputs`。例如，`response: Responses.bigAoe('alert')` 调用预设响应。要复用多语言文本，在 `outputStrings` 中写 `tankSwap: Outputs.tankSwap`，再在回调中调用 `output.tankSwap()`。误写成 `Output.` 时，选中成员会一并补上末尾的 `s`。同名局部变量和回调参数不受影响。
+
 在上面示例的回调里输入 `data.`，本组 `initData` 声明的 `count` 优先显示，随后是 `me`、`party` 和其余数据字段。`data.party.` 优先显示 `member`。触发器相关候选排在普通 JS 单词建议之前。继续输入时，VS Code 会根据前缀匹配程度调整排序。
 
 ## 文件识别和配置

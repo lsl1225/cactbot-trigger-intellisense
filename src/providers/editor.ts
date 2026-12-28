@@ -1,10 +1,10 @@
 import ts from 'typescript';
-import { Context, ancestor, callbacks, deepest, inside, key, value } from '../analysis/context';
+import { Context, ancestor, callbacks, deepest, globals, inside, key, value } from '../analysis/context';
 
 export type Item = {
   label: string; insert?: string; snippet?: boolean; detail?: string; method?: boolean;
   priority?: 'local' | 'common';
-  start?: number; end?: number;
+  start?: number; end?: number; constant?: boolean; filterText?: string;
 };
 const setSnippet = [
   'Options.Triggers.push({', '\tzoneId: ZoneId.${1:MatchAll},',
@@ -19,17 +19,42 @@ const items = (names: string[], detail?: string): Item[] =>
   [...new Set(names)].map(label => ({ label, detail }));
 const display = ts.displayPartsToString;
 
-function languageItems(ctx: Context, pos: number): Item[] {
-  const result = ctx.service.getCompletionsAtPosition(ctx.file, pos, {
+function completions(ctx: Context, pos: number) {
+  return ctx.service.getCompletionsAtPosition(ctx.file, pos, {
     includeCompletionsForModuleExports: false, includeCompletionsWithInsertText: false,
   });
+}
+
+function languageItems(ctx: Context, pos: number): Item[] {
+  const result = completions(ctx, pos);
   return result?.isMemberCompletion ? result.entries.filter(e => !e.source && !e.hasAction)
     .map(e => ({ label: e.name, method: e.kind === ts.ScriptElementKind.memberFunctionElement })) : [];
+}
+
+function constantItems(ctx: Context, pos: number, prefix: string): Item[] {
+  const word = /[\w$]+$/.exec(prefix)?.[0].toLowerCase();
+  if (word ? ![...globals].some(name => name.toLowerCase().startsWith(word)) : !/:\s*$/.test(prefix))
+    return [];
+  const result = completions(ctx, pos);
+  if (!result || result.isMemberCompletion) return [];
+  return result.entries.filter(e => globals.has(e.name) && e.kindModifiers === 'declare' &&
+    (!word || e.name.toLowerCase().startsWith(word)))
+    .map(e => ({ label: e.name, constant: true, detail: 'cactbot 全局常量' }));
 }
 
 function accessItems(ctx: Context, access: ts.PropertyAccessExpression, pos: number) {
   const base = access.expression;
   if (ctx.global(base)) return languageItems(ctx, pos);
+  // Output is a type. Correct the receiver only when the user accepts a suggestion.
+  if (ts.isIdentifier(base) && base.text === 'Output' && !ctx.checker.getSymbolAtLocation(base)
+      && ctx.source.text.slice(base.end, access.name.pos) === '.') {
+    const outputs = ctx.checker.resolveName('Outputs', base, ts.SymbolFlags.Value, false);
+    if (outputs?.valueDeclaration?.getSourceFile().fileName === '/globals.d.ts')
+      return ctx.checker.getTypeOfSymbolAtLocation(outputs, base).getProperties().map(p => ({
+        label: p.name, detail: 'Outputs.' + p.name, insert: 'Outputs.' + p.name,
+        filterText: 'Output.' + p.name, start: base.getStart(), end: access.end,
+      }));
+  }
   const party = ts.isPropertyAccessExpression(base) && base.name.text === 'party';
   const param = ctx.parameter(party ? base.expression : base);
   if (!param) return [];
@@ -99,6 +124,8 @@ export function complete(ctx: Context, pos: number): Item[] {
       /(?:\[|,)\s*\w*$/.test(prefix))
     return [{ label: 'cbtrigger', snippet: true, insert: triggerSnippet, detail: '插入单条触发器' }];
 
+  const constants = constantItems(ctx, pos, prefix);
+  if (constants.length) return constants;
   const obj = ancestor(node, ts.isObjectLiteralExpression);
   if (obj && (obj === t?.obj || obj === t?.filter || obj === set)) {
     const current = obj.properties.find(p => p.name && inside(p.name, pos));

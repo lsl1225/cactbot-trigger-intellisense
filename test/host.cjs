@@ -124,6 +124,11 @@ exports.run = async () => {
   await commit(editor,output,'warn');
   assert.ok(d.getText().includes('o.warn(),'));
   console.log('PASS snippet and completion edits');
+  const constants=await check(d,wrapped('response: Resp|'),['Responses']);
+  assert.ok(constants.items.some(i=>label(i)==='Responses' && i.kind===v.CompletionItemKind.Constant));
+  const correction=await check(d,wrapped('outputStrings:{warn: Output.ao|}'),['aoe']);
+  await commit(editor,correction,'aoe');
+  assert.ok(d.getText().includes('warn: Outputs.aoe}'));
   await checkPriority(editor);
   const times=[];
   for (const type of ['StartsUsing','GainsEffect','StartsUsing']) {
